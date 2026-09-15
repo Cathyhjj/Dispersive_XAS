@@ -201,12 +201,58 @@ Interpolates a 1-D spectrum at a specific energy.
 
 Uses `xraylib` cross-sections to build an attenuation-slope correction curve.
 
+## 2D mapping metrics and reports
+
+### `compute_edge_metrics(spectra, pre_edge_window, post_edge_window, edge_search_window, ...)`
+
+Computes an explicit absorption edge jump (`mean(post) - mean(pre)`), derivative
+peak position/strength, a reference-subtracted edge shift, and a validity mask
+over arrays shaped `(..., spectral_points)`. Position and shift use the units of
+`spectral_axis`; without a supplied axis they are detector-pixel coordinates.
+
+### `EdgeMetrics`
+
+Immutable result container with `edge_jump`, `edge_position`, `edge_shift`,
+`derivative_peak`, `valid_mask`, and `reference_edge` fields.
+
+### `reshape_scan_values(values, shape, fast_axis="horizontal")`
+
+Reshapes frame-order scalar maps or spectrum profiles onto a 2D grid, padding
+partial scans with `NaN` and supporting horizontal or vertical fast axes.
+
+### `centers_to_edges(centers)`
+
+Converts a finite, strictly monotonic one-dimensional array of bin centers into
+the enclosing bin edges used by heatmap and `pcolormesh`-style displays.
+
+### `write_mapping_report(output_path, x, y, edge_jump, edge_shift, ...)`
+
+Writes a linked Plotly HTML report with jump and shift heatmaps. When a spectrum
+cube is supplied, clicking either map updates the bottom spectrum, derivative,
+edge-position marker, selected-point metadata, and CSV download.
+
+Supplying `snapshot_data`, `snapshot_flat`, and `snapshot_mux` together adds a
+second interactive Plotly figure at the very bottom with three full-detector
+heatmaps, independent robust colour ranges, frame numbers, and provenance text.
+
+### `write_mapping_index(output_path, reports, ...)`
+
+Writes a lightweight HTML index linking multiple 2D mapping reports.
+
 ## Calibration and batch processing
 
 ### `calibrate_regression(train_spec, target_standard, peaks_train, peaks_target, order=1, sample_spec=None, show=True)`
 
 Fits a polynomial from selected experimental feature indices to selected
 standard feature indices.
+
+### `fit_reference_spectrum_calibration(experimental_spectrum, reference_energy, reference_spectrum, ...)`
+
+Fits a strictly monotonic affine detector-pixel-to-energy axis by aligning the
+experimental and reference spectra. The returned mapping includes the energy
+axis, normalized comparison arrays, coefficients, matched landmarks, residual
+diagnostics, and QC warnings; reference systematic uncertainty is not
+estimated.
 
 ### `EDXAS_Calibrate`
 

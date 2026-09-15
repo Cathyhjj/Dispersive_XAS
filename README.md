@@ -19,6 +19,7 @@ scripts.
 - Pixel-to-energy calibration from a reference foil and standard spectrum.
 - Chunked calibration for large scans that cannot be loaded fully into memory.
 - Interactive Plotly HTML previews and summary dashboards for batch workflows.
+- Absorption-edge jump/shift metrics and linked Plotly reports for 2D mappings.
 - Crystal geometry calculators used for DXAS beamline design checks.
 
 ## Installation
@@ -33,6 +34,12 @@ For notebook and interactive ROI widgets:
 
 ```bash
 python -m pip install -e ".[notebook]"
+```
+
+For 2D mapping reports, including optional HDF5 compression filters:
+
+```bash
+python -m pip install -e ".[mapping]"
 ```
 
 For development and tests:
@@ -90,6 +97,35 @@ result = dxas.run_large_quantity_analysis(cfg, make_previews=True)
 print(result["summary_dashboard_html"])
 ```
 
+For a 2D spectrum cube whose final dimension is detector pixel or calibrated
+energy, compute explicit pre/post-edge metrics and write one linked report:
+
+```python
+metrics = dxas.compute_edge_metrics(
+    spectra,
+    pre_edge_window=(20, 40),
+    post_edge_window=(120, 140),
+    edge_search_window=(50, 80),
+    spectral_axis=spectral_axis,
+)
+
+dxas.write_mapping_report(
+    "mapping_report.html",
+    x=motor_x,
+    y=motor_y,
+    edge_jump=metrics.edge_jump,
+    edge_shift=metrics.edge_shift,
+    edge_position=metrics.edge_position,
+    derivative_peak=metrics.derivative_peak,
+    valid_mask=metrics.valid_mask,
+    spectra=spectra,
+    spectral_axis=spectral_axis,
+)
+```
+
+Edge position and shift keep the units of `spectral_axis`. If no calibrated
+energy axis is supplied, report them as detector pixels rather than eV.
+
 ## Documentation
 
 - [Workflow guide](docs/WORKFLOWS.md): practical recipes for ROI selection,
@@ -119,8 +155,9 @@ print(result["summary_dashboard_html"])
 ## Package layout
 
 - `Dispersive_XAS.core`: numerical loading, preprocessing, ROI, spectra,
-  calibration, and crystal calculations.
-- `Dispersive_XAS.web`: Plotly and ipywidgets helpers for interactive viewing.
+  mapping metrics, calibration, and crystal calculations.
+- `Dispersive_XAS.web`: Plotly and ipywidgets helpers for interactive viewing,
+  including linked 2D mapping reports.
 - `Dispersive_XAS.batch`: high-level large-quantity analysis orchestration.
 - `Dispersive_XAS.progress`: console and JSON progress reporting.
 

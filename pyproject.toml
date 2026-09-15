@@ -21,6 +21,13 @@ notebook = [
     "ipywidgets",
     "plotly",
 ]
+report = [
+    "plotly",
+]
+mapping = [
+    "hdf5plugin",
+    "plotly",
+]
 dev = [
     "build",
     "pytest",

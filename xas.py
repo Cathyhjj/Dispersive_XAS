@@ -71,6 +71,8 @@ from .web import (
     TiltedBandROIEditor,
     plot_spectra_in_chunks,
     preview_spectra_html,
+    write_mapping_index,
+    write_mapping_report,
     select_rect_roi,
     select_tilted_band_roi,
     show_image,

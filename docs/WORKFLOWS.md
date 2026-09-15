@@ -199,7 +199,39 @@ dxas.plot_spectra_in_chunks(
 )
 ```
 
-## 8. Run the large-quantity pipeline
+## 8. Build an interactive 2D mapping report
+
+Given a spectrum per scan point, compute the edge jump from explicit pre/post
+windows and find the edge position inside a restricted derivative window.
+
+```python
+metrics = dxas.compute_edge_metrics(
+    spectra,
+    pre_edge_window=(20, 40),
+    post_edge_window=(120, 140),
+    edge_search_window=(50, 80),
+    spectral_axis=spectral_axis,
+)
+
+dxas.write_mapping_report(
+    "mapping_report.html",
+    motor_x,
+    motor_y,
+    metrics.edge_jump,
+    metrics.edge_shift,
+    edge_position=metrics.edge_position,
+    derivative_peak=metrics.derivative_peak,
+    valid_mask=metrics.valid_mask,
+    spectra=spectra,
+    spectral_axis=spectral_axis,
+)
+```
+
+The three metric windows are half-open array-index windows, even when
+`spectral_axis` is calibrated energy. Without an energy calibration, label
+edge position and shift in detector pixels, not eV.
+
+## 9. Run the large-quantity pipeline
 
 The high-level pipeline resolves scan/flat/foil files, creates previews,
 calibrates from a foil, applies the calibration to the scan, calculates
@@ -232,7 +264,7 @@ Useful outputs include:
 - `*_difference_map.html`: interactive difference spectra heatmap.
 - `foil_calibration_report.html`: calibration fit and residual diagnostics.
 
-## 9. Progress reporting
+## 10. Progress reporting
 
 Long jobs can emit both console text and a JSON progress file.
 

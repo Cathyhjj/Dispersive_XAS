@@ -1,0 +1,1466 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Visual, searchable user guide for the Dispersive_XAS Python package.">
+  <meta name="color-scheme" content="light dark">
+  <title>Dispersive_XAS — Visual User Guide</title>
+  <style>
+    :root {
+      --ink: #13231f;
+      --muted: #5f6f69;
+      --paper: #f7faf7;
+      --surface: #ffffff;
+      --surface-soft: #edf4ef;
+      --line: #d7e3da;
+      --brand: #176b5b;
+      --brand-dark: #0f4d42;
+      --brand-soft: #d9eee7;
+      --accent: #d77b2f;
+      --accent-soft: #fff0dd;
+      --warning: #985b00;
+      --danger: #a43a3a;
+      --code: #10211d;
+      --shadow: 0 18px 50px rgba(18, 55, 45, 0.09);
+      --radius: 20px;
+      --sidebar: 262px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ink: #e9f4ef;
+        --muted: #a9bbb4;
+        --paper: #0c1512;
+        --surface: #121f1b;
+        --surface-soft: #172923;
+        --line: #294039;
+        --brand: #71ccb5;
+        --brand-dark: #a0e3d2;
+        --brand-soft: #183a31;
+        --accent: #f2a35f;
+        --accent-soft: #392718;
+        --warning: #f1ba69;
+        --danger: #f08a8a;
+        --code: #09110f;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.62;
+    }
+    a { color: var(--brand); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: var(--brand-dark); }
+    img { max-width: 100%; }
+    code, pre, kbd {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+    code {
+      padding: 0.12em 0.34em;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      color: var(--brand-dark);
+      font-size: 0.92em;
+    }
+    pre {
+      position: relative;
+      overflow-x: auto;
+      margin: 0;
+      padding: 1.15rem 1.2rem;
+      color: #e8f7f1;
+      background: var(--code);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      line-height: 1.55;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    pre code { padding: 0; color: inherit; background: transparent; }
+    h1, h2, h3, h4 { line-height: 1.17; letter-spacing: -0.025em; }
+    h1 { margin: 0; font-size: clamp(2.35rem, 5vw, 3.8rem); font-weight: 760; }
+    h2 { margin: 0 0 0.75rem; font-size: clamp(1.85rem, 3vw, 2.75rem); }
+    h3 { margin: 0 0 0.55rem; font-size: 1.18rem; }
+    p { margin: 0.55rem 0 1rem; }
+
+    .skip-link {
+      position: fixed;
+      top: 0.6rem;
+      left: 0.6rem;
+      z-index: 50;
+      transform: translateY(-160%);
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      color: white;
+      background: var(--brand-dark);
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 58px;
+      gap: 1.2rem;
+      padding: 0.65rem max(1rem, calc((100vw - 1040px) / 2));
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .topbar strong { color: var(--ink); letter-spacing: -0.02em; white-space: nowrap; }
+    .topbar > a { text-decoration: none; }
+    .topnav { display: flex; align-items: center; gap: 1rem; overflow-x: auto; }
+    .topnav a { color: var(--muted); font-size: 0.82rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
+    .topnav a:hover, .topnav a.active { color: var(--brand-dark); }
+    .menu-button {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.45rem 0.7rem;
+      color: var(--ink);
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .sidebar {
+      display: none;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 25;
+      width: var(--sidebar);
+      overflow-y: auto;
+      padding: 1.35rem 1.05rem 1.5rem;
+      border-right: 1px solid var(--line);
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      backdrop-filter: blur(18px);
+    }
+    .brand-lockup {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      align-items: center;
+      gap: 0.72rem;
+      margin: 0 0 1.35rem 0.25rem;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      color: white;
+      background: linear-gradient(145deg, var(--brand), var(--brand-dark));
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(23, 107, 91, 0.22);
+    }
+    .brand-lockup strong { display: block; font-size: 0.98rem; line-height: 1.15; }
+    .brand-lockup span { color: var(--muted); font-size: 0.74rem; }
+    .nav-label {
+      margin: 1.15rem 0.7rem 0.35rem;
+      color: var(--muted);
+      font-size: 0.69rem;
+      font-weight: 760;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+    .sidebar nav a {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin: 0.15rem 0;
+      padding: 0.52rem 0.72rem;
+      border-radius: 10px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 590;
+    }
+    .sidebar nav a:hover,
+    .sidebar nav a.active {
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+    }
+    .nav-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.52;
+    }
+    .sidebar-foot {
+      margin: 1.6rem 0.45rem 0;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+
+    main {
+      margin-left: 0;
+      min-width: 0;
+    }
+    .container {
+      width: min(1040px, calc(100% - 3rem));
+      margin-inline: auto;
+    }
+    section {
+      padding: clamp(3rem, 6vw, 4.8rem) 0;
+      scroll-margin-top: 72px;
+    }
+    section + section { border-top: 1px solid var(--line); }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.8rem;
+      color: var(--brand);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 2px;
+      background: var(--accent);
+    }
+    .lede {
+      max-width: 770px;
+      color: var(--muted);
+      font-size: clamp(1.03rem, 1.65vw, 1.23rem);
+    }
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+    .section-head > p { max-width: 600px; color: var(--muted); }
+
+    .hero {
+      position: relative;
+      min-height: auto;
+      display: grid;
+      align-items: center;
+      overflow: hidden;
+      padding: clamp(4rem, 8vw, 6rem) 0 3.5rem;
+      border: 0;
+    }
+    .hero::after { display: none; }
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(2.5rem, 7vw, 7rem);
+    }
+    .hero h1 span { color: var(--brand); }
+    .hero .lede { margin-top: 1.5rem; font-size: clamp(1.08rem, 2vw, 1.4rem); }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1.45rem 0;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.36rem 0.62rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: color-mix(in srgb, var(--surface) 75%, transparent);
+      font-size: 0.78rem;
+      font-weight: 650;
+    }
+    .pill.success::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #37a172;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.55rem; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.65rem 0.95rem;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      color: var(--ink);
+      background: var(--surface);
+      text-decoration: none;
+      font-weight: 720;
+      box-shadow: 0 6px 20px rgba(18, 55, 45, 0.07);
+    }
+    .button.primary { color: white; border-color: var(--brand); background: var(--brand); }
+    .button:hover { transform: translateY(-1px); }
+
+    .hero-panel {
+      display: none;
+      padding: 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: color-mix(in srgb, var(--surface) 84%, transparent);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+    .hero-panel .mini-label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .signal {
+      display: grid;
+      grid-template-columns: repeat(22, 1fr);
+      align-items: end;
+      gap: 3px;
+      height: 180px;
+      margin: 1rem 0;
+      padding: 1.1rem 0.7rem 0.7rem;
+      border-radius: 15px;
+      background:
+        linear-gradient(to bottom, transparent 49%, var(--line) 50%, transparent 51%),
+        linear-gradient(to right, transparent 49%, var(--line) 50%, transparent 51%),
+        var(--surface-soft);
+      background-size: 100% 36px, 56px 100%, auto;
+    }
+    .signal span {
+      display: block;
+      min-height: 4px;
+      border-radius: 4px 4px 1px 1px;
+      background: linear-gradient(to top, var(--brand), var(--accent));
+      opacity: 0.88;
+      animation: breathe 5s ease-in-out infinite alternate;
+    }
+    @keyframes breathe { to { opacity: 0.62; transform: scaleY(0.96); } }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+    .hero-stat {
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+    .hero-stat strong { display: block; font-size: 1.12rem; }
+    .hero-stat span { color: var(--muted); font-size: 0.68rem; }
+
+    .grid { display: grid; gap: 1rem; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .card {
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: none;
+    }
+    .card p { color: var(--muted); }
+    .feature-card { min-height: 0; }
+    .feature-icon {
+      display: grid;
+      place-items: center;
+      width: 43px;
+      height: 43px;
+      margin-bottom: 1rem;
+      border-radius: 13px;
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+    .feature-card:nth-child(3n+2) .feature-icon {
+      color: var(--warning);
+      background: var(--accent-soft);
+    }
+
+    .install-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
+      gap: 1.2rem;
+      align-items: start;
+    }
+    .stack { display: grid; gap: 1rem; }
+    .callout {
+      padding: 1rem 1.1rem;
+      border-left: 4px solid var(--brand);
+      border-radius: 0 14px 14px 0;
+      color: var(--muted);
+      background: var(--brand-soft);
+    }
+    .callout.warning { border-left-color: var(--accent); background: var(--accent-soft); }
+    .copy-button {
+      position: absolute;
+      top: 0.65rem;
+      right: 0.65rem;
+      padding: 0.28rem 0.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 7px;
+      color: #dff1eb;
+      background: rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.7rem;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(115px, 1fr));
+      align-items: stretch;
+      gap: 0.7rem;
+      margin: 2rem 0;
+    }
+    .flow-step {
+      position: relative;
+      min-height: 0;
+      padding: 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+    .flow-step:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      top: 50%;
+      right: -0.72rem;
+      z-index: 2;
+      width: 0.72rem;
+      color: var(--accent);
+      font-weight: 800;
+      transform: translateY(-50%);
+    }
+    .flow-step b { display: block; color: var(--brand-dark); }
+    .flow-step small { color: var(--muted); line-height: 1.4; }
+    .flow-number {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      margin-bottom: 0.65rem;
+      border-radius: 8px;
+      color: white;
+      background: var(--brand);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+    }
+    details + details { margin-top: 0.75rem; }
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.1rem;
+      cursor: pointer;
+      font-weight: 750;
+      list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--brand); font-size: 1.2rem; }
+    details[open] summary::after { content: "−"; }
+    .details-body { padding: 0 1.1rem 1.1rem; border-top: 1px solid var(--line); }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+    figure {
+      margin: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: none;
+    }
+    figure.wide, figure.narrow, figure.half { grid-column: auto; }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: auto;
+      object-fit: contain;
+      object-position: center;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-soft);
+      cursor: zoom-in;
+    }
+    figcaption { padding: 0.9rem 1rem 1rem; color: var(--muted); font-size: 0.86rem; }
+    figcaption strong { display: block; margin-bottom: 0.25rem; color: var(--ink); }
+    :focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 55%, transparent); outline-offset: 3px; }
+    [data-zoom] { cursor: zoom-in; }
+    dialog {
+      width: min(96vw, 1500px);
+      max-height: 94vh;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      color: var(--ink);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px); }
+    dialog img { display: block; width: 100%; max-height: 86vh; object-fit: contain; }
+    .dialog-close {
+      position: absolute;
+      top: 0.65rem;
+      right: 0.65rem;
+      width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 50%;
+      color: white;
+      background: rgba(0, 0, 0, 0.68);
+      cursor: pointer;
+      font-size: 1.15rem;
+    }
+
+    .status-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .status-table th,
+    .status-table td {
+      padding: 0.82rem 0.72rem;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    .status-table th { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.46rem;
+      border-radius: 999px;
+      color: #176142;
+      background: #dff3e8;
+      font-size: 0.72rem;
+      font-weight: 780;
+      white-space: nowrap;
+    }
+    .status-badge.warn { color: #875400; background: #fff0ca; }
+    @media (prefers-color-scheme: dark) {
+      .status-badge { color: #8fe0bb; background: #18372c; }
+      .status-badge.warn { color: #ffd38d; background: #3b2b13; }
+    }
+
+    .api-toolbar {
+      position: sticky;
+      top: 0.7rem;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+      padding: 0.7rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--surface) 93%, transparent);
+      box-shadow: 0 8px 24px rgba(18, 55, 45, 0.06);
+      backdrop-filter: blur(12px);
+    }
+    .api-toolbar input {
+      min-width: 0;
+      flex: 1;
+      padding: 0.72rem 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: var(--paper);
+      font: inherit;
+    }
+    .api-count {
+      color: var(--muted);
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+    .api-group[hidden], .api-row[hidden] { display: none; }
+    .api-list { display: grid; gap: 0; }
+    .api-row {
+      display: grid;
+      grid-template-columns: minmax(220px, 0.82fr) minmax(0, 1.6fr);
+      gap: 1rem;
+      padding: 0.72rem 0;
+      border-bottom: 1px dashed var(--line);
+      align-items: start;
+    }
+    .api-row:last-child { border-bottom: 0; }
+    .api-row code { justify-self: start; word-break: break-word; }
+    .api-row span { color: var(--muted); font-size: 0.87rem; }
+    .api-path {
+      display: block;
+      margin-top: 0.2rem;
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+
+    .convention {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 0.8rem;
+      align-items: start;
+    }
+    .convention + .convention { margin-top: 1rem; }
+    .convention .number {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+      font-weight: 800;
+    }
+    .convention p { margin: 0.15rem 0 0; }
+
+    .tree {
+      padding: 1.1rem 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      color: var(--muted);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.75;
+      overflow-x: auto;
+    }
+    .tree b { color: var(--brand-dark); }
+
+    .caveat {
+      position: relative;
+      padding-left: 2.7rem;
+    }
+    .caveat::before {
+      content: "!";
+      position: absolute;
+      top: 1.15rem;
+      left: 1rem;
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      color: var(--warning);
+      background: var(--accent-soft);
+      font-weight: 900;
+    }
+
+    footer {
+      padding: 2.2rem 0 3.4rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .footer-grid { display: flex; justify-content: space-between; gap: 2rem; }
+    .no-results {
+      display: none;
+      padding: 1rem;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 1120px) {
+      .grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .flow-step:nth-child(3)::after { display: none; }
+    }
+    @media (max-width: 900px) {
+      main { margin-left: 0; }
+      .hero { min-height: auto; padding-top: 3.8rem; }
+      .hero-grid, .install-grid { grid-template-columns: 1fr; }
+      .hero-panel { max-width: 620px; }
+      .hero::after { opacity: 0.5; }
+      .api-toolbar { top: 68px; }
+    }
+    @media (max-width: 700px) {
+      .topbar { align-items: flex-start; flex-direction: column; gap: 0.4rem; padding: 0.65rem 0.8rem; }
+      .topnav { width: 100%; gap: 0.8rem; padding-bottom: 0.15rem; }
+      .container { width: min(100% - 1.35rem, 1040px); }
+      section { padding: 3.8rem 0; }
+      .section-head { display: block; }
+      .grid.two, .grid.three, .grid.four { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .flow-step:not(:last-child)::after { display: none; }
+      figure.wide, figure.narrow, figure.half { grid-column: 1 / -1; }
+      .gallery { grid-template-columns: 1fr; }
+      .api-row { grid-template-columns: 1fr; gap: 0.35rem; }
+      .api-toolbar { align-items: stretch; flex-direction: column; }
+      .status-table { display: block; overflow-x: auto; }
+      .footer-grid { display: block; }
+    }
+    @media print {
+      .sidebar, .topbar, .copy-button, .api-toolbar, .actions { display: none !important; }
+      main { margin: 0; }
+      .container { width: 94%; }
+      section { break-inside: avoid; padding: 2rem 0; }
+      details { break-inside: avoid; }
+      details > .details-body { display: block; }
+      figure { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#overview">Skip to content</a>
+
+  <header class="topbar">
+    <a href="#overview"><strong>Dispersive_XAS</strong></a>
+    <nav class="topnav" aria-label="Guide navigation">
+      <a href="#overview">Overview</a>
+      <a href="#start">Quick start</a>
+      <a href="#examples">Examples &amp; reports</a>
+      <a href="#workflows">Workflows</a>
+      <a href="#api">API</a>
+      <a href="#conventions">Reference &amp; help</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="overview">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">DXAS data reduction, calibration &amp; reporting</div>
+          <h1>From detector frames <span>to defensible spectra.</span></h1>
+          <p class="lede">
+            Dispersive_XAS turns APS-style areaDetector HDF5 data into transmission and absorption maps,
+            reusable ROIs, calibrated XAS spectra, batch previews, 2D mapping reports, and time-resolved diagnostics.
+          </p>
+          <div class="pills" aria-label="Package facts">
+            <span class="pill">v0.3.0 source</span>
+            <span class="pill">Python ≥ 3.10</span>
+            <span class="pill">74 functions · 8 classes</span>
+            <span class="pill success">35 tests passed</span>
+          </div>
+          <div class="actions">
+            <a class="button primary" href="#start">Start in 5 minutes</a>
+            <a class="button" href="#examples">See examples &amp; reports</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="capabilities">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="eyebrow">What the package covers</div><h2>Six connected capabilities</h2></div>
+          <p>Use the root import for common work. Drop into <code>core</code>, <code>web</code>, or <code>batch</code> when you need lower-level control.</p>
+        </div>
+        <div class="grid three">
+          <article class="card feature-card"><div class="feature-icon">01</div><h3>Scientific data I/O</h3><p>Read NeXus/areaDetector, Bluesky, legacy folders, masks, and generic HDF5; write spectra, JSON, CSV, HDF5, and HTML.</p></article>
+          <article class="card feature-card"><div class="feature-icon">02</div><h3>Image preparation</h3><p>Dark and flat correction, median filtering, transmission, <code>μ = −ln(I/I₀)</code>, Ximea correction, transforms, registration, and stitching.</p></article>
+          <article class="card feature-card"><div class="feature-icon">03</div><h3>ROI &amp; spectra</h3><p>Horizontal or tilted ROIs, automatic fitting, saved JSON, weighted extraction, normalization, interpolation, cropping, and edge features.</p></article>
+          <article class="card feature-card"><div class="feature-icon">04</div><h3>Calibration &amp; batch analysis</h3><p>Foil-based pixel-to-energy models, QC and RMSE, large-scan chunk exports, progress records, previews, and dashboards.</p></article>
+          <article class="card feature-card"><div class="feature-icon">05</div><h3>Mapping &amp; interactive reports</h3><p>Edge jump, position, shift, derivative peaks, validity masks, linked point inspection, CSV download, and report manifests.</p></article>
+          <article class="card feature-card"><div class="feature-icon">06</div><h3>Time series &amp; crystal tools</h3><p>Manifest-driven XANES tracking with uncertainty and QC, plus Laue/Bragg geometry, footprint, focusing, curvature, and resolution.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="start">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="eyebrow">Install &amp; first spectrum</div><h2>Quick start</h2></div>
+          <p>The installable project is <code>dispersive-xas</code>; the Python import remains <code>Dispersive_XAS</code> for notebook compatibility.</p>
+        </div>
+        <div class="install-grid">
+          <div class="stack">
+            <div class="card">
+              <h3>1. Install from this source checkout</h3>
+              <pre><code>python -m pip install -e .
+
+# Notebook ROI + plotting
+python -m pip install -e ".[notebook]"
+
+# 2D mapping + compressed HDF5 support
+python -m pip install -e ".[mapping]"</code></pre>
+            </div>
+            <div class="card">
+              <h3>2. Build a tilted ROI and preprocess one frame</h3>
+              <pre><code>import Dispersive_XAS as dxas
+
+scan = dxas.load_nexus_entry("sample.h5")["data"]
+flat = dxas.load_nexus_entry("flatfield.h5")["data"]
+
+sample_avg = scan.mean(axis=0)
+flat_avg = flat.mean(axis=0)
+mux = dxas.pre_process(
+    sample_avg, flat_avg, savedata=False
+)["mux"]
+
+roi = dxas.make_tilted_band_roi(
+    shape=mux.shape,
+    left_center_row=190,
+    right_center_row=210,
+    half_width=35,
+)
+spectrum = dxas.roi_weighted_column_mean(mux, roi=roi)</code></pre>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <h3>3. Save the ROI before batch work</h3>
+              <pre><code>dxas.save_roi_json(
+    "sample_roi.json",
+    roi,
+    metadata={"source": "sample.h5"},
+)</code></pre>
+              <p>Reusing a saved ROI makes detector-to-spectrum extraction reproducible across previews, calibration, and final processing.</p>
+            </div>
+            <div class="callout">
+              <strong>Array shapes</strong><br>
+              Image stack: <code>(frames, rows, columns)</code><br>
+              Single image: <code>(rows, columns)</code><br>
+              Legacy spectrum: <code>(2, N)</code>
+            </div>
+            <div class="callout warning">
+              <strong>Keep units honest.</strong><br>
+              Edge position and edge shift inherit the supplied spectral axis. Without a validated energy calibration, report detector pixels—not eV.
+            </div>
+            <div class="card">
+              <h3>Optional GUI/example dependencies</h3>
+              <p>The PyQtGraph examples additionally require packages not declared by the current extras:</p>
+              <pre><code>python -m pip install pyqtgraph PyQt6 matplotlib</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflows">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="eyebrow">Common routes</div><h2>Choose the workflow that matches the question</h2></div>
+          <p>Every route should preserve the input file, selected ROI, flatfield, calibration model, and output manifest as provenance.</p>
+        </div>
+
+        <div class="flow" aria-label="Core DXAS workflow">
+          <div class="flow-step"><span class="flow-number">1</span><b>Load</b><small>NeXus, Bluesky, processed or generic HDF5</small></div>
+          <div class="flow-step"><span class="flow-number">2</span><b>Correct</b><small>Dark / flat / denoise, then transmission and mux</small></div>
+          <div class="flow-step"><span class="flow-number">3</span><b>Select ROI</b><small>Row range or tilted band; save JSON</small></div>
+          <div class="flow-step"><span class="flow-number">4</span><b>Extract</b><small>ROI-weighted spectra; normalize and inspect</small></div>
+          <div class="flow-step"><span class="flow-number">5</span><b>Calibrate</b><small>Foil feature pixels → reference energies</small></div>
+          <div class="flow-step"><span class="flow-number">6</span><b>Report</b><small>Preview, dashboard, map, CSV, JSON and HDF5</small></div>
+        </div>
+
+        <details open>
+          <summary>Single scan: raw frame → normalized spectrum</summary>
+          <div class="details-body">
+            <p>Use <code>load_nexus_entry</code>, <code>pre_process</code>, one saved ROI, and <code>roi_weighted_column_mean</code>. For legacy notebook-style arrays, continue with <code>spec_wrapper</code>, <code>norm_spec</code>, <code>interpt_spec</code>, and <code>peak_finder</code>.</p>
+            <pre><code>spec = dxas.spec_wrapper(
+    np.arange(spectrum.size), spectrum
+)
+spec = dxas.norm_spec(spec, x0=50, x1=130)
+spec = dxas.interpt_spec(spec, pnts=1000)</code></pre>
+          </div>
+        </details>
+
+        <details>
+          <summary>Foil calibration: reference scan → reusable JSON model</summary>
+          <div class="details-body">
+            <p>Provide an external two-column reference spectrum when the packaged standard files are unavailable. Inspect calibration feature matches and RMSE before applying the model.</p>
+            <pre><code>standard = dxas.spec_shaper(
+    np.loadtxt("CuFoil_new.0001.nor", usecols=(0, 1))
+)
+fit, meta = dxas.calibrate_from_reference_foil(
+    foil_path="cu_foil.h5",
+    flat_path="cu_foil_flat.h5",
+    standard_spec=standard,
+    roi=roi,
+    norm_range_pixels=(50, 130),
+    poly_order=2,
+    show=False,
+)
+dxas.save_calibration_model("cu_calibration.json", fit, meta)</code></pre>
+          </div>
+        </details>
+
+        <details>
+          <summary>Large quantity: preview → calibration → transition dashboard</summary>
+          <div class="details-body">
+            <pre><code>from pathlib import Path
+
+cfg = dxas.BatchAnalysisConfig(
+    data_dir=Path("/path/to/data"),
+    scan_file="sample_start_001.h5",
+    foil_file="Cu_foil_002.h5",
+    roi=dxas.load_roi_json("sample_roi.json"),
+    analysis_dirname="analysis_run",
+    overwrite=False,
+)
+result = dxas.run_large_quantity_analysis(
+    cfg, make_previews=True
+)
+print(result["summary_dashboard_html"])</code></pre>
+            <p>Key outputs include the analysis manifest, calibration report, calibrated spectra HDF5, difference-map HTML, ratio/phase HTML, frame-level CSV, and summary dashboard.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>2D mapping: spectrum cube → linked maps and point inspection</summary>
+          <div class="details-body">
+            <pre><code>metrics = dxas.compute_edge_metrics(
+    spectra,
+    pre_edge_window=(20, 40),
+    post_edge_window=(120, 140),
+    edge_search_window=(50, 80),
+    spectral_axis=spectral_axis,
+)
+
+dxas.write_mapping_report(
+    "mapping_report.html",
+    x=motor_x,
+    y=motor_y,
+    edge_jump=metrics.edge_jump,
+    edge_shift=metrics.edge_shift,
+    edge_position=metrics.edge_position,
+    derivative_peak=metrics.derivative_peak,
+    valid_mask=metrics.valid_mask,
+    spectra=spectra,
+    spectral_axis=spectral_axis,
+    units={
+        "spectral_axis": "eV",
+        "edge_position": "eV",
+        "edge_shift": "eV",
+        "derivative": "a.u./eV",
+    },
+)</code></pre>
+            <p>Clicking either map updates the selected spectrum, derivative, edge marker, point metadata, and CSV download. Use <code>reshape_scan_values</code> for sequential fly-scan values.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Time-resolved Pt L3 XANES: manifest → QC-retaining results</summary>
+          <div class="details-body">
+            <p>The newer library-style implementation lives in <code>Dispersive_XAS.core.xanes_time_series</code>. It requires a scan table, exact UID-named HDF5 files, one saved ROI JSON, an output directory, and explicit feature windows. This API is not re-exported at the package root.</p>
+            <pre><code>from Dispersive_XAS.core.xanes_time_series import analyze_series
+
+outcome = analyze_series("UFIS30_config.json")
+print(outcome["files"]["qc_report"])</code></pre>
+            <p>Until the two time-series implementations are reconciled, do not mix their config files or command-line syntax.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Crystal geometry: beamline design calculations</summary>
+          <div class="details-body">
+            <p>Use <code>dxas.crystal.Crystal</code>, <code>Laue_Crystal</code>, and <code>Bragg_Crystal</code>. These classes preserve historical print summaries in <code>printlst</code> and <code>type_writer()</code>.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="examples">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="eyebrow">Real runs</div><h2>Examples, screenshots &amp; reports</h2></div>
+          <p>Every validated screenshot from the example runs is included below. Click any image to inspect the complete figure.</p>
+        </div>
+
+        <div class="callout" style="margin-bottom:1rem">
+          <strong>Local-only user-data examples.</strong> The catalogs, screenshots, and report payloads live two levels above this Git repository in the main <code>20250910_DXAS_software</code> workspace. These links work here, but intentionally do not resolve for someone who clones only <code>Dispersive_XAS</code>.
+          <div class="actions"><a class="button primary" href="../../XAS_HTML_report_libraries.html">Open all four local report libraries</a></div>
+        </div>
+
+        <div class="grid two" style="margin-bottom:1rem">
+          <article class="card">
+            <div class="eyebrow">Large-quantity batch XAS</div>
+            <h3>Weibin Chen</h3>
+            <p><strong>726 canonical HTML reports</strong> in 93 folders cover 86 unique April/June acquisitions: Cu-K-region and Pt-L3-context full/chunked runs, flat/data pairing, tilted-ROI <code>log(flat/data)</code> spectra, frame heatmaps, five-frame averages, and June fixed-ROI checks. They are detector-pixel previews—not calibrated/fitted XANES—and the long fixed-flat time separation limits cross-sample comparison.</p>
+            <a class="button" href="../../XAS_HTML_report_libraries/weibin_chen.html">Browse Weibin Chen reports</a>
+          </article>
+          <article class="card">
+            <div class="eyebrow">2D fly-grid mapping</div>
+            <h3>Chunying Huang</h3>
+            <p><strong>11 linked HTML files</strong> represent nine independent Mn K mapping scans plus one scan-18 analysis alias. The 516 × 516 detector frames are flat-corrected through a saved tilted Mn-foil ROI, then summarized as edge-jump, derivative-peak, relative-shift, validity, and linked point-spectrum views. No pixel→eV calibration was applied.</p>
+            <a class="button" href="../../XAS_HTML_report_libraries/chunying_huang.html">Browse Chunying Huang reports</a>
+          </article>
+          <article class="card">
+            <div class="eyebrow">Fe K 2D XANES pilot</div>
+            <h3>Dawei Xia</h3>
+            <p><strong>One self-contained report</strong> analyzes scan 72: a complete 51 × 81 grid (4,131 frames) with nearest-flat pairing, a tilted Fe-foil ROI, affine energy calibration, and overlapping 3 × 3 raw-count sums. The report-quality fraction is 95.84%; split-half calibration RMSE of 1.333 eV keeps fine chemical-shift claims provisional.</p>
+            <a class="button" href="../../XAS_HTML_report_libraries/dawei_xia.html">Open Dawei Xia report</a>
+          </article>
+          <article class="card">
+            <div class="eyebrow">Cu K time-resolved XAS</div>
+            <h3>Jiantao Li</h3>
+            <p><strong>181 canonical reports</strong> cover 15 commercial-Cu and CuO 50 mA start/stop/restart runs (90,140 frames), with another 122 old/preliminary pages retained in the local catalog. Outputs include previews, Cu-foil calibration, difference maps, ratio/phase traces, endpoint tracking, residual candidates, and dashboards. Per-scan auto-picked peaks are not directly comparable across scans.</p>
+            <a class="button" href="../../XAS_HTML_report_libraries/jiantao_li.html">Browse Jiantao Li reports</a>
+          </article>
+        </div>
+
+        <details open>
+          <summary>Example interfaces &amp; report views · 7 screenshots</summary>
+          <div class="details-body">
+            <div class="gallery" style="margin-top:1rem">
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/fly_mapping_overview_gui.png" alt="Fly-mapping GUI overview with scalar maps, masks, and selected-region diagnostics." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>Fly mapping · overview</strong>All map-level outputs in the PyQtGraph example interface.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/fly_mapping_mux_derivative_gui.png" alt="Fly-mapping GUI showing the mux derivative map and edge-candidate diagnostics." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>Fly mapping · mux derivative</strong>Derivative-peak position and value inspection.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/example-fly-mux-preview.png" alt="Fly-scanning example showing detector mux image, tilted ROI, extracted spectrum, and derivative peak." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>Fly mapping · point preview</strong>ROI-weighted mux spectrum and first-derivative candidate.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/example-roi-preview.png" alt="Weibin Chen batch preview showing data, flatfield, mux snapshot, and the selected tilted ROI." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>Large quantity · detector snapshots</strong>Weibin Chen data/flat/mux pairing and saved ROI.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/example-batch-spectra.png" alt="Weibin Chen batch preview heatmap of normalized frame-level DXAS spectra." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>Large quantity · spectrum heatmap</strong>One normalized spectrum per frame.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/batch_preview_averaged_spectra_nearest.png" alt="Weibin Chen batch preview showing five-frame averaged normalized DXAS spectra." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>Large quantity · averaged spectra</strong>Twenty five-frame averages from the verified batch run.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/example-mapping-report.png" alt="Earlier static capture of scan 45 mapping-report data with absorption edge jump and shift maps plus a selected spectrum." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>Linked 2D mapping report</strong>Earlier scan 45 capture (3,380 valid points); the current manifest reports 3,401.</figcaption></figure>
+            </div>
+          </div>
+        </details>
+
+        <details>
+          <summary>Weibin Chen June batch diagnostics · 4 screenshots</summary>
+          <div class="details-body">
+            <p>These figures sit beside the June large-quantity reports and document the fixed Pt L3 tilted ROI plus an exploratory frame-level peak-position QC check.</p>
+            <div class="gallery">
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/20260604_1640UFIS060404P1_fixed_roi_overlay.png" alt="Fixed tilted Pt L3 ROI overlaid on the UFIS060404P1 mux detector image." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>UFIS060404P1 · fixed Pt L3 ROI</strong>Detector-space reasonableness check for the shared tilted band.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/20260604_2005UFIS060409P1_fixed_roi_overlay.png" alt="Fixed tilted Pt L3 ROI overlaid on the UFIS060409P1 mux detector image." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>UFIS060409P1 · fixed Pt L3 ROI</strong>The same geometry checked against a later sample.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/20260604_2323UFIS060413P4_fixed_roi_overlay.png" alt="Fixed tilted Pt L3 ROI overlaid on the UFIS060413P4 mux detector image." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>UFIS060413P4 · fixed Pt L3 ROI</strong>Late-run detector alignment check.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/pt_peak_position_shift_plot.png" alt="Exploratory Pt absorption peak-position tracking by frame for six June samples." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>Exploratory peak-position QC</strong>Pixel-index tracking with frequent abrupt jumps; treat it as failure/QC evidence, not a calibrated energy-shift result.</figcaption></figure>
+            </div>
+          </div>
+        </details>
+
+        <details>
+          <summary>Fly-scan exported figures · 11 screenshots</summary>
+          <div class="details-body">
+            <p>These are the complete static outputs written by <code>20260604_fly_scanning_pyqtgraph.py --compute-only</code> for the verified partial scan.</p>
+            <div class="gallery">
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/mappingovernight_fly_scanning_scan42_01_lambda_scalar.png" alt="Fly-scan lambda scalar map." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>01 · Lambda scalar</strong>Mean lambda signal across each acquired map point.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/mappingovernight_fly_scanning_scan42_02_lambda_roi_difference.png" alt="Fly-scan lambda ROI-difference map." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>02 · Lambda ROI difference</strong>Edge-jump proxy from two detector regions.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/mappingovernight_fly_scanning_scan42_03_binary_mask.png" alt="Fly-scan binary quality mask." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>03 · Binary mask</strong>Quality-gated acquired points.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/mappingovernight_fly_scanning_scan42_04_masked_difference.png" alt="Fly-scan masked ROI-difference map." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>04 · Masked difference</strong>ROI difference after applying the validity mask.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/mappingovernight_fly_scanning_scan42_05_top_region_centers.png" alt="Fly-scan map with detected top-region centers." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>05 · Region centers</strong>Coordinates selected from the strongest region.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/mappingovernight_fly_scanning_scan42_06_mux_derivative_peak_x.png" alt="Fly-scan mux derivative peak-position map in detector pixels." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>06 · Derivative peak x</strong>Peak location in detector pixels—not eV without calibration.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/mappingovernight_fly_scanning_scan42_07_mux_derivative_peak_value.png" alt="Fly-scan mux derivative peak-value map." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>07 · Derivative peak value</strong>Peak derivative magnitude.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/mappingovernight_fly_scanning_scan42_lambda_preview_p1.png" alt="Fly-scan lambda detector preview for point 1." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>Lambda preview · point 1</strong>Detector view and row-derived traces.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/mappingovernight_fly_scanning_scan42_lambda_preview_p3.png" alt="Fly-scan lambda detector preview for point 3." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>Lambda preview · point 3</strong>A second spatial point for comparison.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/mappingovernight_fly_scanning_scan42_mux_preview_p1.png" alt="Fly-scan mux detector preview and spectrum for point 1." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>Mux preview · point 1</strong>Tilted ROI, extracted mux spectrum, and derivative.</figcaption></figure>
+              <figure><img src="../../XAS_HTML_report_libraries/assets/package_examples/mappingovernight_fly_scanning_scan42_mux_preview_p3.png" alt="Fly-scan mux detector preview and spectrum for point 3." loading="lazy" data-zoom tabindex="0" role="button"><figcaption><strong>Mux preview · point 3</strong>Independent point-level detector and spectrum check.</figcaption></figure>
+            </div>
+          </div>
+        </details>
+
+        <details>
+          <summary>How these examples were verified</summary>
+          <div class="details-body" style="overflow-x:auto">
+            <table class="status-table">
+              <thead><tr><th>Example</th><th>Status</th><th>What was exercised</th><th>Important note</th></tr></thead>
+              <tbody>
+                <tr><td><code>20260604_fly_scanning_pyqtgraph.py</code></td><td><span class="status-badge">Completed</span></td><td>5,005 real frames, flatfield, saved ROI, compute-only mode, 12 artifacts; 35.72 s.</td><td>Only 5 of 151 commanded rows were acquired, so the map is a partial strip.</td></tr>
+                <tr><td><code>20260604_run_preview_pyqtgraph.py</code></td><td><span class="status-badge">Completed</span></td><td>Nearest-flat pairing (3.353 min), 100 spectra and 20 five-frame averages; 1.69 s.</td><td>Calculation ran compute-only; GUI result tabs were rendered separately.</td></tr>
+                <tr><td><code>20260227_analysis.py</code></td><td><span class="status-badge warn">Direct run failed</span></td><td>Configuration and matching external Jiantao files were inspected.</td><td>The copied script has a stale import parent and absent example data path.</td></tr>
+                <tr><td><code>20260604_run_preview.ipynb</code></td><td><span class="status-badge warn">Audit only</span></td><td>All 14 cells reviewed; equivalent script workflow executed.</td><td>No stored outputs; it expects external data and creates output folders.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="api">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="eyebrow">Public surface</div><h2>Searchable API index</h2></div>
+          <p>The root namespace currently exposes 100 names: 75 functions, 8 classes, and 17 module aliases. Module-only extras are listed afterward.</p>
+        </div>
+        <div class="api-toolbar">
+          <label for="apiSearch" style="position:absolute;left:-9999px">Search functions and classes</label>
+          <input id="apiSearch" type="search" placeholder="Search: ROI, calibration, mapping, HDF5, spectrum…" autocomplete="off">
+          <span class="api-count" id="apiCount">Showing all entries</span>
+        </div>
+        <div class="no-results" id="noResults">No API entry matches that search.</div>
+
+        <details class="api-group" data-group="batch calibration">
+          <summary>Batch, calibration &amp; progress</summary>
+          <div class="details-body api-list">
+            <div class="api-row" data-api><code>BatchAnalysisConfig</code><span>Dataclass for scan, foil, ROI, smoothing, chunk, output, and progress settings.</span></div>
+            <div class="api-row" data-api><code>AnalysisConfig</code><span>Backward-compatible alias for <code>BatchAnalysisConfig</code>.</span></div>
+            <div class="api-row" data-api><code>run_large_quantity_analysis</code><span>Resolve files, make previews, calibrate from foil, process scans, calculate transition metrics, and write a dashboard.</span></div>
+            <div class="api-row" data-api><code>run_analysis</code><span>Backward-compatible alias for <code>run_large_quantity_analysis</code>.</span></div>
+            <div class="api-row" data-api><code>norm_spec_preview</code><span>Normalize one 1D spectrum by its value range inside a pixel window.</span></div>
+            <div class="api-row" data-api><code>find_h5_files</code><span>List HDF5 files with include/exclude keyword filters.</span></div>
+            <div class="api-row" data-api><code>find_nearest_flatfield</code><span>Select the timestamp-nearest flatfield candidate for a reference scan.</span></div>
+            <div class="api-row" data-api><code>calibrate_from_reference_foil</code><span>Preprocess foil/flat data, find/match features, and fit a pixel-to-energy model.</span></div>
+            <div class="api-row" data-api><code>fit_reference_spectrum_calibration</code><span>Fit a monotonic affine pixel-to-energy axis by aligning experimental and reference spectra, with landmark and residual QC metadata.</span></div>
+            <div class="api-row" data-api><code>save_calibration_model</code><span>Write polynomial coefficients and metadata to JSON.</span></div>
+            <div class="api-row" data-api><code>load_calibration_model</code><span>Read a JSON calibration model for reuse.</span></div>
+            <div class="api-row" data-api><code>apply_calibration_to_scan</code><span>Chunk-process a scan, extract and normalize spectra, calibrate the axis, and optionally write compact HDF5.</span></div>
+            <div class="api-row" data-api><code>calibrate_regression</code><span>Fit a polynomial between selected experimental and reference feature positions.</span></div>
+            <div class="api-row" data-api><code>EDXAS_Calibrate</code><span>Calibration object with coefficients, order, RMSE, feature matches, and <code>sample_spec()</code>.</span></div>
+            <div class="api-row" data-api><code>BatchProgressReporter</code><span>Emit readable console progress and atomically update a JSON status file.</span></div>
+          </div>
+        </details>
+
+        <details class="api-group" data-group="data io hdf5 nexus bluesky">
+          <summary>Loading, saving &amp; HDF5</summary>
+          <div class="details-body api-list">
+            <div class="api-row" data-api><code>load_nexus_entry</code><span>Load an areaDetector NeXus entry, including data, metadata, NDAttributes, timestamps, and frame IDs.</span></div>
+            <div class="api-row" data-api><code>load_bluesky_h5</code><span>Load a Bluesky HDF5 root and its data-group datasets.</span></div>
+            <div class="api-row" data-api><code>raw_loading</code><span>Load legacy detector HDF5 files from a folder for default, Zyla, or Ximea layouts.</span></div>
+            <div class="api-row" data-api><code>load_processed</code><span>Load one legacy preprocessing output folder.</span></div>
+            <div class="api-row" data-api><code>load_processed_scans</code><span>Load scan-stack outputs written by the legacy preprocessing path.</span></div>
+            <div class="api-row" data-api><code>saveh5</code><span>Save a 2D array through the historical HDF5 writer and orientation convention.</span></div>
+            <div class="api-row" data-api><code>save_mask_h5</code><span>Persist a detector mask in HDF5 and return the output path.</span></div>
+            <div class="api-row" data-api><code>load_mask_h5</code><span>Read a saved mask, optionally converting it to boolean.</span></div>
+          </div>
+        </details>
+
+        <details class="api-group" data-group="preprocess image detector registration">
+          <summary>Preprocessing &amp; image correction</summary>
+          <div class="details-body api-list">
+            <div class="api-row" data-api><code>pre_process</code><span>Dark-correct and denoise sample/flat images, clip invalid values, and calculate transmission and mux.</span></div>
+            <div class="api-row" data-api><code>pre_process_scan</code><span>Apply the same reduction to pre-dark-corrected scan stacks.</span></div>
+            <div class="api-row" data-api><code>ximea_correction</code><span>Estimate and correct column-wise Ximea detector offsets.</span></div>
+            <div class="api-row" data-api><code>register_thresholding</code><span>Threshold and morphologically open an image stack for registration.</span></div>
+            <div class="api-row" data-api><code>find_shifts</code><span>Estimate phase-correlation shifts relative to the first frame.</span></div>
+            <div class="api-row" data-api><code>stitch_scans</code><span>Combine registered images within masks by averaging valid contributions.</span></div>
+          </div>
+        </details>
+
+        <details class="api-group" data-group="roi mask tilted band selector">
+          <summary>ROI construction, extraction &amp; editors</summary>
+          <div class="details-body api-list">
+            <div class="api-row" data-api><code>normalize_roi_spec</code><span>Validate row-range or tilted-band settings and add clipped row bounds.</span></div>
+            <div class="api-row" data-api><code>make_tilted_band_roi</code><span>Create a tilted-band ROI from left/right center rows and half-width.</span></div>
+            <div class="api-row" data-api><code>tilted_band_controls_from_roi</code><span>Convert an ROI into left center, right center, and half-width controls.</span></div>
+            <div class="api-row" data-api><code>roi_row_bounds</code><span>Return the minimum clipped detector rows required by an ROI.</span></div>
+            <div class="api-row" data-api><code>roi_boundary_rows</code><span>Return columns plus top/bottom boundary traces for plotting.</span></div>
+            <div class="api-row" data-api><code>build_roi_mask</code><span>Create a compatibility boolean mask for row-range or tilted-band geometry.</span></div>
+            <div class="api-row" data-api><code>prepare_roi_weights</code><span>Build efficient fractional boundary weights and per-column normalization.</span></div>
+            <div class="api-row" data-api><code>roi_weighted_column_mean</code><span>Extract one spectrum from a 2D image or one per frame from a 3D stack.</span></div>
+            <div class="api-row" data-api><code>fit_tilted_band_roi</code><span>Automatically fit a tilted beam footprint from a representative mux image.</span></div>
+            <div class="api-row" data-api><code>infer_tilted_band_roi_from_paths</code><span>Read sample/flat HDF5 frames, build mux, and fit a tilted ROI.</span></div>
+            <div class="api-row" data-api><code>save_roi_json</code><span>Persist normalized ROI geometry and optional provenance metadata.</span></div>
+            <div class="api-row" data-api><code>load_roi_json</code><span>Load a saved ROI JSON, accepting wrapped or direct specs.</span></div>
+            <div class="api-row" data-api><code>TiltedBandROIEditor</code><span>Notebook editor with center, slope, width, live spectrum, save, and <code>get_spec()</code>.</span></div>
+            <div class="api-row" data-api><code>select_tilted_band_roi</code><span>Create and optionally display the tilted-band notebook editor.</span></div>
+            <div class="api-row" data-api><code>PgSpec</code><span>Rotated rectangle ROI manager with masks, angles, regions, and spectrum preview.</span></div>
+            <div class="api-row" data-api><code>select_rect_roi</code><span>Create a <code>PgSpec</code> rectangular selector and optionally open it.</span></div>
+            <div class="api-row" data-api><code>show_roi</code><span>Overlay a boolean ROI mask on a detector image.</span></div>
+          </div>
+        </details>
+
+        <details class="api-group" data-group="spectrum analysis peaks edge">
+          <summary>Spectrum operations &amp; object workflow</summary>
+          <div class="details-body api-list">
+            <div class="api-row" data-api><code>XAS_spec</code><span>Stateful image-to-spectrum workflow with rotation, filters, image normalization, extraction, calibration, cropping, edge and peak methods.</span></div>
+            <div class="api-row" data-api><code>spec_average</code><span>Interpolate, normalize, select, and optionally average calibrated spectra from an <code>XAS_spec</code> object.</span></div>
+            <div class="api-row" data-api><code>spec_shaper</code><span>Normalize input orientation to the package's <code>(2, N)</code> spectrum shape.</span></div>
+            <div class="api-row" data-api><code>spec_wrapper</code><span>Stack a pixel/energy axis and intensity vector into one spectrum array.</span></div>
+            <div class="api-row" data-api><code>spectrum_generate</code><span>Collapse detector rows by average or sum to form a 1D spectrum.</span></div>
+            <div class="api-row" data-api><code>norm_spec</code><span>Min-max normalize globally, over one/multiple windows, or with robust percentiles.</span></div>
+            <div class="api-row" data-api><code>interpt_spec</code><span>Interpolate a spectrum onto a uniformly sampled axis.</span></div>
+            <div class="api-row" data-api><code>spec_cropping</code><span>Crop a spectrum to a contiguous axis interval.</span></div>
+            <div class="api-row" data-api><code>spec_save</code><span>Optionally crop and save a spectrum to a text file.</span></div>
+            <div class="api-row" data-api><code>peak_finder</code><span>Find prominent peaks and optionally troughs inside an axis range.</span></div>
+            <div class="api-row" data-api><code>find_edge_jump</code><span>Locate the strongest positive first-derivative edge candidate.</span></div>
+            <div class="api-row" data-api><code>find_edge_pnts</code><span>Interpolate axis positions at requested normalized intensities.</span></div>
+            <div class="api-row" data-api><code>intensity_at_energy</code><span>Interpolate a 1D spectrum at a requested energy.</span></div>
+            <div class="api-row" data-api><code>atten_slope_corr</code><span>Build an attenuation-slope correction from <code>xraylib</code> elemental cross-sections.</span></div>
+          </div>
+        </details>
+
+        <details class="api-group" data-group="mapping edge jump shift report plotly">
+          <summary>2D mapping metrics &amp; linked reports</summary>
+          <div class="details-body api-list">
+            <div class="api-row" data-api><code>EdgeMetrics</code><span>Immutable container for jump, position, shift, derivative peak, valid mask, and reference edge.</span></div>
+            <div class="api-row" data-api><code>compute_edge_metrics</code><span>Measure explicit pre/post edge jump and derivative-based position over any spectrum array.</span></div>
+            <div class="api-row" data-api><code>reshape_scan_values</code><span>Map sequential horizontal/vertical-fast values onto a 2D grid with NaN padding.</span></div>
+            <div class="api-row" data-api><code>centers_to_edges</code><span>Convert strictly monotonic bin centers to enclosing pcolormesh-style edges.</span></div>
+            <div class="api-row" data-api><code>write_mapping_report</code><span>Write linked Plotly maps, spectrum/derivative inspection, CSV download, metadata, and optional detector snapshots.</span></div>
+            <div class="api-row" data-api><code>write_mapping_index</code><span>Create a lightweight local index linking a collection of mapping reports.</span></div>
+          </div>
+        </details>
+
+        <details class="api-group" data-group="preview plot html visualization">
+          <summary>Interactive previews &amp; Plotly helpers</summary>
+          <div class="details-body api-list">
+            <div class="api-row" data-api><code>preview_spectra_html</code><span>Write one combined interactive full-scan preview with heatmap, averaged lines, individual frames, and optional snapshots.</span></div>
+            <div class="api-row" data-api><code>plot_spectra_in_chunks</code><span>Write one preview per frame chunk and optionally static PNG output.</span></div>
+            <div class="api-row" data-api><code>show_line</code><span>Create one interactive Plotly line figure.</span></div>
+            <div class="api-row" data-api><code>show_lines</code><span>Create a multi-trace interactive line figure.</span></div>
+            <div class="api-row" data-api><code>show_image</code><span>Render a 2D array as a Plotly heatmap.</span></div>
+            <div class="api-row" data-api><code>show_image_stack</code><span>Render a 3D stack with an interactive frame slider.</span></div>
+            <div class="api-row" data-api><code>show_mask_overlay</code><span>Render an image with a translucent boolean mask.</span></div>
+          </div>
+        </details>
+
+        <details class="api-group" data-group="standards utilities gif video">
+          <summary>Standards &amp; general utilities</summary>
+          <div class="details-body api-list">
+            <div class="api-row" data-api><code>list_standards</code><span>List registry keys for built-in Ag, Pd, Pt and compound reference spectra.</span></div>
+            <div class="api-row" data-api><code>standard_spec</code><span>Load, shape, optionally interpolate, and normalize a registered standard. Reference files are missing in this checkout.</span></div>
+            <div class="api-row" data-api><code>date_today</code><span>Return the current date as <code>YYYYMMDD</code>.</span></div>
+            <div class="api-row" data-api><code>time_now</code><span>Return the current time as <code>HHMM</code>.</span></div>
+            <div class="api-row" data-api><code>timestamp_convert</code><span>Convert Unix time to a readable local datetime string.</span></div>
+            <div class="api-row" data-api><code>color_gradient</code><span>Linearly interpolate two colors.</span></div>
+            <div class="api-row" data-api><code>change_font_size</code><span>Set the legacy package-level preferred font size.</span></div>
+            <div class="api-row" data-api><code>binning</code><span>Average-bin 2D images or 3D image stacks by an integer downscale factor.</span></div>
+            <div class="api-row" data-api><code>make_gif</code><span>Create an animated GIF from arrays or matching image files using <code>imageio</code>.</span></div>
+            <div class="api-row" data-api><code>make_video</code><span>Create an MP4 or other video from arrays/files using an <code>imageio</code> writer.</span></div>
+          </div>
+        </details>
+
+        <details class="api-group" data-group="modules namespaces aliases">
+          <summary>Root namespace modules &amp; aliases</summary>
+          <div class="details-body api-list">
+            <div class="api-row" data-api><code>core · batch · progress · web</code><span>Primary numerical, orchestration, progress, and interactive namespaces.</span></div>
+            <div class="api-row" data-api><code>web_batch · visualization · analysis · core_batch</code><span>Convenience aliases for preview, legacy visualization, object analysis, and low-level batch modules.</span></div>
+            <div class="api-row" data-api><code>crystal · h5io · image_processing</code><span>Crystal geometry, generic HDF5 serialization, and image transform/registration modules.</span></div>
+            <div class="api-row" data-api><code>preprocessing · spectrum · standards · utils</code><span>Focused low-level processing modules.</span></div>
+            <div class="api-row" data-api><code>data_io · io</code><span>Current data-loading namespace and backward-compatible <code>io</code> alias.</span></div>
+          </div>
+        </details>
+
+        <details class="api-group" data-group="module extras advanced image h5 crystal time series">
+          <summary>Module-only extras (not root re-exports)</summary>
+          <div class="details-body api-list">
+            <div class="api-row" data-api><code>image_processing.rotate_image</code><span>Rotate an image by degrees.</span></div>
+            <div class="api-row" data-api><code>image_processing.shift_image</code><span>Shift an image by row/column offsets.</span></div>
+            <div class="api-row" data-api><code>flip_image_horizontal · flip_image_vertical</code><span>Flip an image left/right or top/bottom.</span></div>
+            <div class="api-row" data-api><code>invert_image · log_image</code><span>Invert sign or apply the natural logarithm.</span></div>
+            <div class="api-row" data-api><code>threshold_image_min · threshold_image_max</code><span>Clip values below or above limits in place.</span></div>
+            <div class="api-row" data-api><code>median_filter_image · gaussian_filter_image</code><span>Apply standard spatial filters.</span></div>
+            <div class="api-row" data-api><code>h5io.h5write · h5append · h5read · h5info</code><span>Generic nested Python/HDF5 serialization and inspection helpers.</span></div>
+            <div class="api-row" data-api><code>crystal.Crystal</code><span>Base flat-crystal geometry with angle, spread, detector-center, and beam-size calculations.</span></div>
+            <div class="api-row" data-api><code>crystal.Laue_Crystal</code><span>Transmission geometry: asymmetry, footprint, curvature, focus, Borrmann, and resolution calculations.</span></div>
+            <div class="api-row" data-api><code>crystal.Bragg_Crystal</code><span>Reflection geometry: footprint, bent spread, curvature, focus, size, and resolution calculations.</span></div>
+            <div class="api-row" data-api><code>core.xanes_time_series.resolve_config</code><span>Merge defaults and resolve relative config paths.</span></div>
+            <div class="api-row" data-api><code>parse_scan_table · choose_flatfield</code><span>Parse UID scan tables and select an override or nearest-time flatfield.</span></div>
+            <div class="api-row" data-api><code>build_series_manifest · build_time_bins</code><span>Plan exact input files and half-open frame bins.</span></div>
+            <div class="api-row" data-api><code>recover_frame_timestamps</code><span>Recover trustworthy per-frame Unix times when available.</span></div>
+            <div class="api-row" data-api><code>measure_pt_xanes</code><span>Measure fixed-window Pt white-line and derivative-maximum edge position with QC flags.</span></div>
+            <div class="api-row" data-api><code>prepare_notebook_roi_weights</code><span>Select explicit binary notebook-compatible or fractional ROI weighting.</span></div>
+            <div class="api-row" data-api><code>core.xanes_time_series.analyze_series</code><span>Run manifest, extraction, uncertainty, QC, CSV/NPZ/config/report, and publication plot exports.</span></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="conventions">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="eyebrow">Scientific contracts</div><h2>Data conventions &amp; quality gates</h2></div>
+          <p>These rules matter more than any particular plotting choice. Keep them visible in notebooks and downstream reports.</p>
+        </div>
+        <div class="grid two">
+          <div class="card">
+            <div class="convention"><div class="number">1</div><div><h3>Detector orientation</h3><p>Stacks are <code>(frames, rows, columns)</code>. Verify the detector key and orientation before using historical loaders that reverse columns.</p></div></div>
+            <div class="convention"><div class="number">2</div><div><h3>Transmission and absorption</h3><p>For positive sample and flat intensities, transmission is <code>I / I₀</code> and mux is <code>−ln(I / I₀)</code> or equivalently <code>ln(I₀ / I)</code>.</p></div></div>
+            <div class="convention"><div class="number">3</div><div><h3>ROI provenance</h3><p>Persist <code>kind</code>, geometry, detector shape, source scan/flat names, and selection method. Do not silently reuse a mismatched ROI.</p></div></div>
+            <div class="convention"><div class="number">4</div><div><h3>Half-open windows</h3><p>Mapping pre-edge, post-edge, and search windows are array-index windows <code>[start, stop)</code>, even when the spectrum axis is in eV.</p></div></div>
+          </div>
+          <div class="card">
+            <div class="convention"><div class="number">5</div><div><h3>Calibration units</h3><p>Only validated calibration converts detector coordinates to energy. Pixel-to-energy fit RMSE and feature matches should travel with the model.</p></div></div>
+            <div class="convention"><div class="number">6</div><div><h3>Missing points</h3><p>Partial 2D scans are padded with <code>NaN</code>. Carry an explicit valid mask so uncollected and failed points remain distinguishable.</p></div></div>
+            <div class="convention"><div class="number">7</div><div><h3>Flatfield pairing</h3><p>Record the selected flatfield and time difference. Exact UID or explicit override is safer than filename guessing for time series.</p></div></div>
+            <div class="convention"><div class="number">8</div><div><h3>QC retention</h3><p>Keep low-SNR, missing-data, normalization, edge-fit, multi-peak, drift, and calibration flags in exported results instead of dropping rows silently.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="layout">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="eyebrow">Where to look</div><h2>Package map</h2></div>
+          <p>The root module re-exports common callables. Source files remain organized by numerical, interactive, orchestration, and example concerns.</p>
+        </div>
+        <div class="grid two">
+          <div class="tree" aria-label="Package tree">
+<b>Dispersive_XAS/</b>
+├── <b>core/</b>
+│   ├── data_io/          HDF5 / NeXus / Bluesky loaders
+│   ├── preprocessing.py  dark, flat, mux
+│   ├── roi.py            row & tilted-band ROI
+│   ├── spectrum.py       normalization & features
+│   ├── calibration.py    pixel → energy fit
+│   ├── mapping.py        edge maps
+│   └── xanes_time_series.py
+├── <b>web/</b>
+│   ├── plotting.py       Plotly primitives
+│   ├── roi.py            notebook editors
+│   ├── batch.py          preview HTML
+│   └── mapping.py        linked 2D report
+├── <b>batch/</b>          full large-scan workflow
+├── progress.py           console + JSON progress
+├── xanes_time_series.py  second time-series CLI
+├── example/              scripts + notebook
+├── tests/                mapping and ROI tests
+└── docs/                 Markdown references
+          </div>
+          <div class="stack">
+            <div class="card"><h3>Start at the root</h3><p><code>import Dispersive_XAS as dxas</code> gives the stable everyday surface: loaders, ROI, spectra, calibration, previews, mapping, batch orchestration, and plotting.</p></div>
+            <div class="card"><h3>Use <code>core</code> for reproducibility</h3><p>Numerical functions do not require a GUI. They are the best building blocks for scripts, tests, clusters, and auditable processing.</p></div>
+            <div class="card"><h3>Use <code>web</code> for interaction</h3><p>Plotly reports and ipywidgets selectors live here. Several plotting dependencies are optional and imported only when needed.</p></div>
+            <div class="card"><h3>Use <code>batch</code> for end-to-end runs</h3><p>High-level orchestration stages previews, calibration, calibrated outputs, transition metrics, manifests, and a summary dashboard.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="troubleshooting">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="eyebrow">When a run does not start</div><h2>Troubleshooting</h2></div>
+          <p>Most failures fall into one of five categories: import path, optional dependency, cloud hydration, data layout, or provenance mismatch.</p>
+        </div>
+        <div class="grid two">
+          <details open><summary><code>ModuleNotFoundError: Dispersive_XAS</code></summary><div class="details-body"><p>Install the checkout editable with <code>python -m pip install -e .</code>, or run from a parent directory that contains the package. The import name is case-sensitive.</p></div></details>
+          <details open><summary>The checked-in <code>.venv</code> commands do not launch</summary><div class="details-body"><p>This checkout's environment contains stale absolute paths from another machine and has no working <code>.venv/bin/python</code>. Create a fresh environment locally rather than reusing it.</p></div></details>
+          <details open><summary>Plotly / widgets / PyQtGraph are missing</summary><div class="details-body"><p>Install the appropriate extra. For the desktop examples, install <code>pyqtgraph PyQt6 matplotlib</code> explicitly because the current project extras do not declare them.</p></div></details>
+          <details><summary>HDF5 opens slowly or fails in Box</summary><div class="details-body"><p>Confirm the file is fully hydrated locally, inspect its size and HDF5 keys, and import <code>hdf5plugin</code> before <code>h5py</code> when compressed filters are used.</p></div></details>
+          <details><summary>Preview uses too much memory</summary><div class="details-body"><p>The current preview functions call <code>load_nexus_entry</code>, which loads full sample and flat stacks before chunking the spectrum work. Use a machine with sufficient RAM, reduce scope, or refactor the loader before multi-GB production runs.</p></div></details>
+          <details><summary>ROI does not align with the beam</summary><div class="details-body"><p>Verify detector shape and orientation, display data/flat/mux snapshots, then fit or edit a representative tilted band. Save it with scan and flatfield metadata.</p></div></details>
+          <details><summary>Edge shift is labeled eV but no calibration exists</summary><div class="details-body"><p>Supply a validated <code>spectral_axis</code> in eV. Otherwise leave the axis in detector pixels and label edge position/shift accordingly.</p></div></details>
+          <details><summary><code>standard_spec()</code> cannot find a file</summary><div class="details-body"><p>The standard registry is present, but <code>core/standard_XAS</code> is absent from this checkout and its archives. Use an explicit external reference spectrum until those package data are restored.</p></div></details>
+          <details><summary>Example says no data/flatfield pairs found</summary><div class="details-body"><p>Raw HDF5 is intentionally not bundled. Pass <code>--data-dir</code>, <code>--hdf</code>, and <code>--flat</code> paths explicitly, and confirm filename filters match the dataset.</p></div></details>
+        </div>
+      </div>
+    </section>
+
+    <section id="caveats">
+      <div class="container">
+        <div class="section-head">
+          <div><div class="eyebrow">Verified against this checkout</div><h2>Current caveats</h2></div>
+          <p>These are documentation findings, not silent assumptions. Resolve them before treating the existing distribution archives as a clean public release.</p>
+        </div>
+        <div class="grid two">
+          <article class="card caveat"><h3>Reference standard files are missing</h3><p><code>list_standards()</code> returns registry keys, but <code>standard_spec()</code> currently raises <code>FileNotFoundError</code> because the referenced files are not in source, wheel, or sdist.</p></article>
+          <article class="card caveat"><h3>The checked-in archives are stale</h3><p>The existing v0.3.0 wheel/sdist omit the current mapping and time-series modules while the source still reports v0.3.0. Prefer editable source installation until archives are rebuilt/versioned.</p></article>
+          <article class="card caveat"><h3>Two time-series APIs coexist</h3><p><code>Dispersive_XAS.xanes_time_series</code> and <code>Dispersive_XAS.core.xanes_time_series</code> use different config schemas, CLIs, algorithms, and outputs. A maintainer decision is required before presenting one stable public API.</p></article>
+          <article class="card caveat"><h3>Preview chunking is not full I/O streaming</h3><p>The current preview functions load complete HDF5 stacks via <code>load_nexus_entry</code> before chunk-level computation. Plan RAM accordingly.</p></article>
+          <article class="card caveat"><h3>The PyQtGraph tilted selector needs a fix</h3><p>In <code>20260604_run_preview_pyqtgraph.py</code>, the first refresh can transform the saved ROI from roughly rows 110–201 to 0–69 because scene and local handle coordinates are mixed. The verified screenshots use the saved ROI directly, not that selector state.</p></article>
+          <article class="card caveat"><h3>Preview output behavior differs from older text</h3><p><code>preview_spectra_html()</code> writes one combined HTML file; <code>make_previews=False</code> can still make a fallback preview when none exists; generated Plotly reports normally use the CDN and are not fully offline.</p></article>
+          <article class="card caveat"><h3>Optional dependencies are incomplete</h3><p>PyQtGraph examples need <code>pyqtgraph</code>, <code>PyQt6</code>, and <code>matplotlib</code>; media utilities need <code>imageio</code>; attenuation correction needs <code>xraylib</code>. These are not all declared in project extras.</p></article>
+          <article class="card caveat"><h3>Example data are intentionally external</h3><p>The example folder is a workflow snapshot, not a portable demo dataset. Users must adapt paths or download a small, redistributable example dataset separately.</p></article>
+        </div>
+
+        <div class="card" style="margin-top:1.2rem">
+          <h3>Verification snapshot · 2026-08-31</h3>
+          <div class="grid four">
+            <div><strong>Source import</strong><p>Passed with Python 3.12 and the package dependencies.</p></div>
+            <div><strong>Automated tests</strong><p>41 passed; no test failure in the current source tree.</p></div>
+            <div><strong>Example exercise</strong><p>Compute-only real-data runs used explicit external input paths.</p></div>
+            <div><strong>Static page QA</strong><p>HTML structure, script syntax, anchors, local links, image assets, alt text, and API coverage were checked. Automated browser opening was blocked by the app's local-file security policy.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container footer-grid">
+        <div><strong>Dispersive_XAS visual user guide</strong><br>Generated from the current source, docs, tests, and example workflows.</div>
+        <div><a href="#overview">Back to top</a> · <a href="README.md">Markdown README</a> · <a href="docs/API_REFERENCE.md">API</a> · <a href="docs/WORKFLOWS.md">Workflows</a> · <a href="example/README.md">Examples</a> · <a href="https://github.com/Cathyhjj/Dispersive_XAS">Repository</a></div>
+      </div>
+    </footer>
+  </main>
+
+  <dialog id="imageDialog" aria-label="Expanded screenshot">
+    <button class="dialog-close" id="dialogClose" type="button" aria-label="Close">×</button>
+    <img id="dialogImage" alt="Enlarged screenshot preview">
+  </dialog>
+
+  <script>
+    (function () {
+      document.querySelectorAll("pre").forEach(function (pre) {
+        var button = document.createElement("button");
+        button.className = "copy-button";
+        button.type = "button";
+        button.textContent = "Copy";
+        button.addEventListener("click", function () {
+          var text = pre.innerText.replace(/^Copy\s*/, "");
+          navigator.clipboard.writeText(text).then(function () {
+            button.textContent = "Copied";
+            window.setTimeout(function () { button.textContent = "Copy"; }, 1200);
+          }).catch(function () {
+            button.textContent = "Select text";
+          });
+        });
+        pre.appendChild(button);
+      });
+
+      var search = document.getElementById("apiSearch");
+      var rows = Array.from(document.querySelectorAll("[data-api]"));
+      var groups = Array.from(document.querySelectorAll(".api-group"));
+      var count = document.getElementById("apiCount");
+      var noResults = document.getElementById("noResults");
+      function filterApi() {
+        var query = search.value.trim().toLowerCase();
+        var shown = 0;
+        rows.forEach(function (row) {
+          var match = !query || row.textContent.toLowerCase().includes(query);
+          row.hidden = !match;
+          if (match) shown += 1;
+        });
+        groups.forEach(function (group) {
+          var visible = group.querySelectorAll("[data-api]:not([hidden])").length > 0;
+          group.hidden = !visible;
+          if (query && visible) group.open = true;
+        });
+        count.textContent = query ? shown + " matching entries" : "Showing all " + rows.length + " entries";
+        noResults.style.display = shown ? "none" : "block";
+      }
+      search.addEventListener("input", filterApi);
+      filterApi();
+
+      var dialog = document.getElementById("imageDialog");
+      var dialogImage = document.getElementById("dialogImage");
+      document.querySelectorAll("[data-zoom]").forEach(function (img) {
+        function openImage() {
+          dialogImage.src = img.src;
+          dialogImage.alt = img.alt;
+          if (typeof dialog.showModal === "function") dialog.showModal();
+        }
+        img.addEventListener("click", openImage);
+        img.addEventListener("keydown", function (event) {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openImage();
+          }
+        });
+      });
+      document.getElementById("dialogClose").addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog) dialog.close();
+      });
+
+      var navLinks = Array.from(document.querySelectorAll('.topnav a[href^="#"]'));
+      var sections = navLinks.map(function (link) {
+        return document.querySelector(link.getAttribute("href"));
+      }).filter(Boolean);
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            navLinks.forEach(function (link) {
+              link.classList.toggle("active", link.getAttribute("href") === "#" + entry.target.id);
+            });
+          }
+        });
+      }, { rootMargin: "-22% 0px -68% 0px", threshold: 0 });
+      sections.forEach(function (section) { observer.observe(section); });
+    })();
+  </script>
+</body>
+</html>

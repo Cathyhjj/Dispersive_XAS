@@ -13,7 +13,11 @@ from .batch import (
     norm_spec_preview,
     save_calibration_model,
 )
-from .calibration import EDXAS_Calibrate, calibrate_regression
+from .calibration import (
+    EDXAS_Calibrate,
+    calibrate_regression,
+    fit_reference_spectrum_calibration,
+)
 from .data_io import (
     load_mask_h5,
     load_bluesky_h5,
@@ -25,6 +29,12 @@ from .data_io import (
     saveh5,
 )
 from .image_processing import find_shifts, register_thresholding, stitch_scans
+from .mapping import (
+    EdgeMetrics,
+    centers_to_edges,
+    compute_edge_metrics,
+    reshape_scan_values,
+)
 from .preprocessing import pre_process, pre_process_scan, ximea_correction
 from .roi import (
     build_roi_mask,
@@ -68,9 +78,14 @@ __all__ = [
     "apply_calibration_to_scan",
     "EDXAS_Calibrate",
     "calibrate_regression",
+    "fit_reference_spectrum_calibration",
     "find_shifts",
     "register_thresholding",
     "stitch_scans",
+    "EdgeMetrics",
+    "compute_edge_metrics",
+    "reshape_scan_values",
+    "centers_to_edges",
     "load_bluesky_h5",
     "load_nexus_entry",
     "load_mask_h5",
