@@ -24,6 +24,16 @@ __all__ = [
 ]
 
 
+def _as_float(array) -> np.ndarray:
+    """Return a floating-point array; raw detector frames are often uint16.
+
+    Integer frames would wrap around on dark subtraction and turn the 1e-4
+    clip below into 0, so the transmission would divide by zero.
+    """
+    array = np.asarray(array)
+    return array if np.issubdtype(array.dtype, np.floating) else array.astype(np.float64)
+
+
 def pre_process(
     data: np.ndarray,
     flat: np.ndarray,
@@ -62,7 +72,9 @@ def pre_process(
     dict
         ``{'data': ndarray, 'flat': ndarray, 'transmission': ndarray, 'mux': ndarray}``
     """
+    data, flat = _as_float(data), _as_float(flat)
     if dark is not None:
+        dark = _as_float(dark)
         data_dc = data - dark
         flat_dc = flat - dark
     else:
@@ -127,8 +139,8 @@ def pre_process_scan(
         ``{'data': ndarray, 'flat': ndarray, 'transmission': ndarray, 'mux': ndarray}``
         Each array has shape (N, H, W).
     """
-    data_dn = nd.median_filter(data_darkcorr, size=denoise_size)
-    flat_dn = nd.median_filter(flat_darkcorr, size=denoise_size)
+    data_dn = nd.median_filter(_as_float(data_darkcorr), size=denoise_size)
+    flat_dn = nd.median_filter(_as_float(flat_darkcorr), size=denoise_size)
 
     flat_dn[flat_dn <= 0] = 1e-4
     data_dn[data_dn <= 0] = 1e-4
