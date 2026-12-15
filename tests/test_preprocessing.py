@@ -33,3 +33,18 @@ def test_pre_process_scan_handles_integer_stacks():
 
     assert np.isfinite(result["mux"]).all()
     np.testing.assert_allclose(result["mux"][:, 3, 3], np.log(2.0))
+
+
+def test_pre_process_scan_denoises_each_frame_without_mixing_frames():
+    # One frame with half the transmission (a transient, or another map point)
+    # must survive denoising: a 3x3x3 median replaced it with its neighbours.
+    data = np.full((7, 16, 16), 1000.0)
+    flat = np.full((7, 16, 16), 2000.0)
+    data[3] = 500.0
+
+    result = pre_process_scan(data, flat, denoise_size=3, savedata=False)
+
+    np.testing.assert_allclose(result["mux"][3], np.log(4.0))
+    np.testing.assert_allclose(np.delete(result["mux"], 3, axis=0), np.log(2.0))
+    single = pre_process(data[3], flat[3], denoise_size=3, savedata=False)
+    np.testing.assert_allclose(result["mux"][3], single["mux"])

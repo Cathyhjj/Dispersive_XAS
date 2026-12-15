@@ -116,7 +116,7 @@ def pre_process_scan(
 ) -> dict:
     """Process a stack of pre-dark-corrected scan images.
 
-    Applies median denoising to the entire stack and computes transmission
+    Applies median denoising to each frame of the stack and computes transmission
     and absorption frame-by-frame.  Optionally saves one HDF5 file per frame
     into four subdirectories.
 
@@ -127,7 +127,8 @@ def pre_process_scan(
     flat_darkcorr : ndarray, shape (N, H, W)
         Dark-corrected flat-field image stack.
     denoise_size : int
-        Kernel size for median denoising (default: 3).
+        In-frame kernel size for median denoising (default: 3); frames are
+        never mixed.
     savedata : bool
         If ``True``, save per-frame HDF5 files.
     prefix : str
@@ -139,8 +140,11 @@ def pre_process_scan(
         ``{'data': ndarray, 'flat': ndarray, 'transmission': ndarray, 'mux': ndarray}``
         Each array has shape (N, H, W).
     """
-    data_dn = nd.median_filter(_as_float(data_darkcorr), size=denoise_size)
-    flat_dn = nd.median_filter(_as_float(flat_darkcorr), size=denoise_size)
+    # Denoise each frame on its own: a scalar size would take the median across
+    # neighbouring frames too and erase a one-frame change in a time or map scan.
+    kernel = (1, denoise_size, denoise_size)
+    data_dn = nd.median_filter(_as_float(data_darkcorr), size=kernel)
+    flat_dn = nd.median_filter(_as_float(flat_darkcorr), size=kernel)
 
     flat_dn[flat_dn <= 0] = 1e-4
     data_dn[data_dn <= 0] = 1e-4
