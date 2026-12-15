@@ -53,7 +53,7 @@ class Crystal(object):
         if self.crystal == "Si":
             self.lattice_cons = 5.431
         elif self.crystal == "Ge":
-            self.lattice_cons = 5.65
+            self.lattice_cons = 5.65735  # xraylib's value; 5.65 shifted Ge(111) by 0.018 deg at 8 keV
         elif self.crystal == "ML":
             self.d = d_ML  # in angstrom
         self.printlst = {
@@ -207,8 +207,11 @@ class Laue_Crystal(Crystal):
     @property
     def energy_spread_bent_esrf(self):
         """Return the ESRF-style bent-crystal energy-spread estimate."""
+        # Compute the focus here, as the Bragg version does, rather than rely on
+        # an earlier geometric_focus_calc() call having set f_g.
+        self.geometric_focus_calc()
         delta_theta = (
-            self.beam_size / 1000 / np.cos(self.theta0) / 2 * (1 / self.p - self.f_g)
+            self.beam_size / 1000 / np.cos(self.theta0) / 2 * (1 / self.p - 1 / self.f_g)
         )  # beamsize in mm, this is only true for symmetric crystal
         deltaE = delta_theta * 1 / np.tan(self.theta0) * self.energy
         self.printlst["Laue04_energy_spread_bent_esrf"] = (
@@ -221,7 +224,11 @@ class Laue_Crystal(Crystal):
         """Estimate crystal curvature from the difference to measured spread."""
         self.diff_spread = self.energy_spread_flat[0] - exp_spread
         self.diff_delta = self.diff_spread * np.tan(self.theta0) / self.energy
-        self.crys_curvature = self.foot_print / self.diff_delta / 1000  # in m
+        # The Laue spread is divergence + footprint/R (energy_spread_bent), the
+        # opposite sign to Bragg's divergence - footprint/R, so inverting it
+        # gives R = footprint / (exp - flat); the formula copied from Bragg
+        # returned -R, which fed back gave 2021 eV for a 400 eV measurement.
+        self.crys_curvature = -self.foot_print / self.diff_delta / 1000  # in m
         self.printlst["Laue05_01_diff_spread"] = (
             "-" * 50
             + "\n"
@@ -236,7 +243,7 @@ class Laue_Crystal(Crystal):
             % (self.p, self.beam_size)
         )
         self.printlst["Laue05_04_foot_print"] = (
-            "footprint at rotation angle %.2f is: %.2f cm"
+            "footprint at rotation angle %.2f is: %.2f mm"
             % (self.crystal_rotation, self.foot_print)
         )
         self.printlst["Laue05_05_crys_curvature"] = (
@@ -300,10 +307,12 @@ class Laue_Crystal(Crystal):
 
         self.det_position = det2crys_d * np.tan(2 * self.theta0)
         # print('middle ray position:', det2crys_d * np.tan(2*self.theta0))
+        # Exit width on a detector normal to the outgoing ray, as DXAS-calc
+        # settled with a ray trace.  The former extra 1/cos(2 theta) projected
+        # onto a plane normal to the incident beam: +13 % for Si(111) at
+        # 8.3 keV, diverging at theta = 45 degrees.
         exit_beam_size_vertical = (
-            (np.cos(self.assy_angle - theta0) / np.cos(2 * theta0))
-            * self.foot_print
-            / 1000
+            np.cos(self.assy_angle - theta0) * self.foot_print / 1000
         )
         # print(self.foot_print)
         # print(np.cos(self.assy_angle + theta0)/np.cos(2 * theta0))
@@ -501,7 +510,7 @@ class Bragg_Crystal(Crystal):
             % (self.p, self.beam_size)
         )
         self.printlst["Laue05_04_foot_print"] = (
-            "footprint at rotation angle %.2f is: %.2f cm"
+            "footprint at rotation angle %.2f is: %.2f mm"
             % (self.crystal_rotation, self.foot_print)
         )
         self.printlst["Laue05_05_crys_curvature"] = (
