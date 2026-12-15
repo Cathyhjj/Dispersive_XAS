@@ -207,8 +207,11 @@ class Laue_Crystal(Crystal):
     @property
     def energy_spread_bent_esrf(self):
         """Return the ESRF-style bent-crystal energy-spread estimate."""
+        # Compute the focus here, as the Bragg version does, rather than rely on
+        # an earlier geometric_focus_calc() call having set f_g.
+        self.geometric_focus_calc()
         delta_theta = (
-            self.beam_size / 1000 / np.cos(self.theta0) / 2 * (1 / self.p - self.f_g)
+            self.beam_size / 1000 / np.cos(self.theta0) / 2 * (1 / self.p - 1 / self.f_g)
         )  # beamsize in mm, this is only true for symmetric crystal
         deltaE = delta_theta * 1 / np.tan(self.theta0) * self.energy
         self.printlst["Laue04_energy_spread_bent_esrf"] = (
