@@ -224,7 +224,11 @@ class Laue_Crystal(Crystal):
         """Estimate crystal curvature from the difference to measured spread."""
         self.diff_spread = self.energy_spread_flat[0] - exp_spread
         self.diff_delta = self.diff_spread * np.tan(self.theta0) / self.energy
-        self.crys_curvature = self.foot_print / self.diff_delta / 1000  # in m
+        # The Laue spread is divergence + footprint/R (energy_spread_bent), the
+        # opposite sign to Bragg's divergence - footprint/R, so inverting it
+        # gives R = footprint / (exp - flat); the formula copied from Bragg
+        # returned -R, which fed back gave 2021 eV for a 400 eV measurement.
+        self.crys_curvature = -self.foot_print / self.diff_delta / 1000  # in m
         self.printlst["Laue05_01_diff_spread"] = (
             "-" * 50
             + "\n"
@@ -239,7 +243,7 @@ class Laue_Crystal(Crystal):
             % (self.p, self.beam_size)
         )
         self.printlst["Laue05_04_foot_print"] = (
-            "footprint at rotation angle %.2f is: %.2f cm"
+            "footprint at rotation angle %.2f is: %.2f mm"
             % (self.crystal_rotation, self.foot_print)
         )
         self.printlst["Laue05_05_crys_curvature"] = (
@@ -504,7 +508,7 @@ class Bragg_Crystal(Crystal):
             % (self.p, self.beam_size)
         )
         self.printlst["Laue05_04_foot_print"] = (
-            "footprint at rotation angle %.2f is: %.2f cm"
+            "footprint at rotation angle %.2f is: %.2f mm"
             % (self.crystal_rotation, self.foot_print)
         )
         self.printlst["Laue05_05_crys_curvature"] = (
