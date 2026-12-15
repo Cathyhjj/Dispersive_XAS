@@ -53,7 +53,7 @@ class Crystal(object):
         if self.crystal == "Si":
             self.lattice_cons = 5.431
         elif self.crystal == "Ge":
-            self.lattice_cons = 5.65
+            self.lattice_cons = 5.65735  # xraylib's value; 5.65 shifted Ge(111) by 0.018 deg at 8 keV
         elif self.crystal == "ML":
             self.d = d_ML  # in angstrom
         self.printlst = {
@@ -307,10 +307,12 @@ class Laue_Crystal(Crystal):
 
         self.det_position = det2crys_d * np.tan(2 * self.theta0)
         # print('middle ray position:', det2crys_d * np.tan(2*self.theta0))
+        # Exit width on a detector normal to the outgoing ray, as DXAS-calc
+        # settled with a ray trace.  The former extra 1/cos(2 theta) projected
+        # onto a plane normal to the incident beam: +13 % for Si(111) at
+        # 8.3 keV, diverging at theta = 45 degrees.
         exit_beam_size_vertical = (
-            (np.cos(self.assy_angle - theta0) / np.cos(2 * theta0))
-            * self.foot_print
-            / 1000
+            np.cos(self.assy_angle - theta0) * self.foot_print / 1000
         )
         # print(self.foot_print)
         # print(np.cos(self.assy_angle + theta0)/np.cos(2 * theta0))
